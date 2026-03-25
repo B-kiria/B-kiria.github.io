@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVision Pro</title>
+
+<style>
+/* GLOBAL */
+body {
+  margin:0;
+  font-family:'Segoe UI', sans-serif;
+  background:#f4f6fb;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* LANDING */
+.landing {
+  height:100vh;
+  background: url('https://images.unsplash.com/photo-1698827623362-f10eadf55a18?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') no-repeat center;
+  background-size: cover;
+}
+
+/* NAVBAR */
+.navbar {
+  display:flex;
+  justify-content:space-between;
+  padding:25px 50px;
+  background:rgba(255,255,255,0.9);
+}
+
+.logo { font-size:32px; font-weight:bold; color:#4a6cf7; }
+.nav-links span { margin-left:30px; font-size:22px; cursor:pointer; }
+
+/* AUTH & ERROR MESSAGE */
+.auth {
+  display:none;
+  position:fixed;
+  top:0; left:0; width:100%; height:100%;
+  justify-content:center; align-items:center;
+  backdrop-filter: blur(5px);
+  background: rgba(0,0,0,0.2);
+  z-index: 1000;
+}
+
+.box {
+  background: rgba(255,255,255,0.4);
+  padding:60px; width:520px;
+  border-radius:20px; text-align:center;
+  border: 1px solid rgba(255,255,255,0.3);
+}
+
+#error-msg {
+  color: #ff4d4d;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 10px;
+  border-radius: 5px;
+  margin-bottom: 15px;
+  display: none; /* Hidden by default */
+  font-weight: bold;
+}
+
+input {
+  width:100%; padding:15px; margin:10px 0;
+  font-size:18px; border:none; border-radius:8px;
+  box-sizing: border-box;
+}
+
+button {
+  width:100%; padding:15px; font-size:18px;
+  margin-top:10px; background:#4a6cf7; color:white;
+  border:none; border-radius:8px; cursor: pointer;
+}
+
+/* DASHBOARD LAYOUT */
+.container { display:none; }
+.layout { display:flex; }
+
+.sidebar { width:250px; background:white; height:100vh; padding:25px; }
+.sidebar h2 { font-size:28px; color:#4a6cf7; }
+.menu div { margin:18px 0; font-size:20px; font-weight:600; cursor:pointer; }
+
+.main { flex:1; padding:20px; }
+
+/* REORGANIZED TOPBAR */
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items: center;
+  background: white;
+  padding: 15px 25px;
+  border-radius: 15px;
+}
+
+.search {
+  width:40%; padding:12px 15px 12px 40px;
+  border-radius:20px; border:none;
+  background:#eee url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="gray" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 12px center;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.mode-icons span {
+  font-size: 24px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 20px;
+  border-left: 1px solid #ddd;
+}
+
+/* WELCOME CARD */
+.welcome {
+  background:#1e73e8; color:white;
+  padding:30px; border-radius:15px;
+  margin:20px 0; display:flex;
+  justify-content:space-between;
+}
+
+.tag { background:white; color:black; padding:8px; border-radius:10px; margin-top:10px; }
+
+.right { width:280px; background:white; padding:20px; }
+
+/* CALENDAR */
+#calendar { display:grid; grid-template-columns: repeat(7,1fr); gap:5px; }
+.day { padding:10px; border-radius:50%; text-align:center; }
+.today { background:#4a6cf7; color:white; }
+
+/* DARK MODE */
+body.dark { background: #121212; color: #ffffff; }
+body.dark .sidebar, body.dark .right, body.dark .navbar, body.dark .topbar { background: #1e1e1e; color: white; }
+body.dark .search { background-color: #333; color: white; }
+body.dark .tag { background: #333; color: white; }
+
+</style>
+</head>
+
+<body>
+
+<div class="landing" id="landing">
+  <div class="navbar">
+    <div class="logo">🎓 EduVision</div>
+    <div class="nav-links">
+      <span onclick="goHome()">Home</span>
+      <span onclick="openAuth()">Signup</span>
+    </div>
+  </div>
+</div>
+
+<div class="auth" id="auth">
+  <div class="box">
+    <h2>EduVision</h2>
+    <div id="error-msg">⚠️ Please fill in all fields!</div>
+    
+    <input id="name" placeholder="Full Name">
+    <input id="email" placeholder="Email">
+    <input id="phone" placeholder="Phone Number">
+    <input id="department" placeholder="Department">
+    <input id="password" type="password" placeholder="Password">
+    <button onclick="signup()">Sign Up</button>
+    <p style="cursor:pointer; margin-top:15px; font-weight:bold; color:#4a6cf7;" onclick="goHome()">Back to Home</p>
+  </div>
+</div>
+
+<div class="container" id="app">
+<div class="layout">
+
+<div class="sidebar">
+  <h2>🎓 EduVision</h2>
+  <div class="menu">
+    <div>🏠 Home</div>
+    <div>📊 Dashboard</div>
+    <div>📅 Attendance</div>
+    <div>👨‍🎓 Students</div>
+    <div>📝 Assessments</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="topbar">
+    <input class="search" placeholder="Search...">
+    <div class="top-right">
+      <div class="mode-icons">
+        <span onclick="toggleMode()">🌞</span>
+        <span onclick="toggleMode()">🌙</span>
+      </div>
+      <div class="profile"> 
+        <span>👤 <b id="username"></b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="welcome">
+    <div>
+      <h2>Welcome, <span id="welcomeName"></span> 👋</h2>
+      <div class="tag">Department: <span id="dept"></span></div>
+    </div>
+    <div class="tag">📞  <span id="phoneDisplay"></span></div>
+  </div>
+
+</div>
+
+<div class="right">
+  <h3>My Progress</h3>
+  <div id="calendar"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+/* NAV */
+function goHome(){
+  document.getElementById("landing").style.display="block";
+  document.getElementById("app").style.display="none";
+  document.getElementById("auth").style.display="none";
+}
+
+function openAuth(){
+  document.getElementById("auth").style.display="flex";
+}
+
+/* SIGNUP WITH VALIDATION */
+function signup(){
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const phone = document.getElementById("phone").value;
+  const dept = document.getElementById("department").value;
+  const pass = document.getElementById("password").value;
+  const errorBox = document.getElementById("error-msg");
+
+  // Check if any field is empty
+  if(!name || !email || !phone || !dept || !pass) {
+    errorBox.style.display = "block";
+    return; // Stop the function here
+  }
+
+  // If all filled, hide error and proceed
+  errorBox.style.display = "none";
+  let user = { name, email, phone, department: dept };
+  localStorage.setItem("user", JSON.stringify(user));
+  openDashboard();
+}
+
+/* DASHBOARD */
+function openDashboard(){
+  let user = JSON.parse(localStorage.getItem("user"));
+  document.getElementById("landing").style.display="none";
+  document.getElementById("auth").style.display="none";
+  document.getElementById("app").style.display="block";
+
+  if(user) {
+    document.getElementById("welcomeName").innerText = user.name;
+    document.getElementById("username").innerText = user.name;
+    document.getElementById("dept").innerText = user.department;
+    document.getElementById("phoneDisplay").innerText = user.phone;
+  }
+  generateCalendar();
+}
+
+/* CALENDAR */
+function generateCalendar(){
+  let calendar = document.getElementById("calendar");
+  calendar.innerHTML="";
+  let today = new Date().getDate();
+  for(let i=1;i<=31;i++){
+    let d = document.createElement("div");
+    d.classList.add("day");
+    d.innerText=i;
+    if(i===today) d.classList.add("today");
+    calendar.appendChild(d);
+  }
+}
+
+/* DARK MODE */
+function toggleMode(){
+  document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
